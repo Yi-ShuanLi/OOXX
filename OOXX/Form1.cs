@@ -81,16 +81,26 @@ namespace OOXX
                     if (Record[i, j] == 0)
                     {
                         Record[i, j] = 2;
-                        int scroe = MiniMaxFindMax(i, j); // 換玩家跑，所有還沒選的格子，
-                                                          // 每格丟下去評分，取最大
+                        int score = MiniMaxFindMax(i, j); // 當電腦(X)下在i,j時，去看接下來的玩家預測分數
+                                                          // 因為希望電腦(X)能贏，也就是return -100
+                                                          // 所以用極大值9999去找，return -100 電腦贏的情況
+
                         Record[i, j] = 0;
-                        if (scroe < bestScore)
+                        if (score < bestScore)
                         {
-                            bestScore = scroe;
+                            bestScore = score;
                             bestRow = i;
                             bestCol = j;
                         }
+                        if (bestScore == -100)
+                        {
+                            break;
+                        }
                     }
+                }
+                if (bestScore == -100)
+                {
+                    break;
                 }
             }
             Button XXButton = this.Controls.OfType<Button>().FirstOrDefault(x => x.Tag.ToString() == $"{bestRow},{bestCol}");
@@ -100,6 +110,7 @@ namespace OOXX
         }
 
         /// <summary>
+        /// 玩家(O)的人格=>希望return 100
         /// 電腦模擬玩家OO劃框，玩家OO立場 return 值越大越好
         /// 因為OO贏是+100，所以設定-9999去找最大值。
         /// </summary>
@@ -133,14 +144,20 @@ namespace OOXX
                     if (Record[i, j] == 0)
                     {
                         Record[i, j] = 1;
-                        int score = MiniMaxFindMin(i, j);  // 下一步電腦預測玩家user的框
-                                                           // 
+                        int score = MiniMaxFindMin(i, j);  // MiniMaxFindMin是XX立場腦袋思考給的分數，
+                                                           // 但此function的立場是OO
+                                                           // 所以function內用-9999去滿足
+                                                           // 此function OO立場想要的100結果
                         Record[i, j] = 0;
                         if (score > bestScord)
                         {
                             bestScord = score;
                             bestRow = i;
                             bestCol = j;
+                        }
+                        if (bestScord == 100)
+                        {
+                            return bestScord;
                         }
                     }
                 }
@@ -149,6 +166,7 @@ namespace OOXX
         }
 
         /// <summary>
+        /// 電腦(X)的立場(人格)=> 希望得到 -100
         /// 電腦XX劃框，因為XX贏是-100，所以用9999去找最小值
         /// </summary>
         /// <param name="row"></param>
@@ -182,14 +200,22 @@ namespace OOXX
                     if (Record[i, j] == 0)
                     {
                         Record[i, j] = 2;
-                        int score = MiniMaxFindMax(i, j); // 電腦模擬玩家OO劃框
-                                                          // 
+                        int score = MiniMaxFindMax(i, j); // MiniMaxFindMax是OO立場腦袋思考給的分數，
+                                                          // 但此function的立場是XX
+                                                          // 所以function內用9999去滿足
+                                                          // 此function XX立場想要的-100結果
+
                         Record[i, j] = 0;
                         if (score < worseScore)
                         {
                             worseScore = score;
                             bestRow = i;
                             bestCol = j;
+                        }
+
+                        if (worseScore == -100)
+                        {
+                            return worseScore;
                         }
                     }
                 }
